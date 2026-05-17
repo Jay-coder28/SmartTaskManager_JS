@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task Manager</title>
+</head>
+<body>
+    <h2>Smart Task Manager</h2>
+    <input id="task" placeholder="Task">
+    <button onclick="addTask()">Add Task</button>
+    <ul id="list"></ul>
+    <script>
+async function load(){
+ let r=await fetch('/api/tasks');
+ let d=await r.json();
+ let html='';
+ d.forEach(t=>html+=`<li>${t.text} - ${t.status}
+ <button onclick="done(${t.id})">Complete</button></li>`);
+ document.getElementById('list').innerHTML=html;
+}
+async function addTask(){
+ let text=document.getElementById('task').value;
+ await fetch('/api/tasks',{method:'POST',
+ headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({text})});
+ load();
+}
+async function done(id){
+ await fetch('/api/tasks/'+id,{method:'PUT',
+ headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({status:'Completed'})});
+ load();
+}
+load();
+</script></body></html>
